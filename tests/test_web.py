@@ -279,6 +279,23 @@ def test_agent_prompts_and_primary_action(client, side):
     assert len(primary) == 1
 
 
+def test_schedule_add_validation_preserves_unchecked_enabled(client, side):
+    seed(side)
+    response = post(
+        client,
+        "/agents/Scout/schedules",
+        {"every": "not-an-interval", "prompt": "Check the sources"},
+    )
+    assert response.status_code == 200
+    add_form = response.text.split("<h3>Add a schedule</h3>", 1)[1]
+    assert 'name="enabled" value="1">' in add_form
+    assert 'name="enabled" value="1" checked>' not in add_form
+
+    fresh_page = client.get("/agents/Scout")
+    fresh_add_form = fresh_page.text.split("<h3>Add a schedule</h3>", 1)[1]
+    assert 'name="enabled" value="1" checked>' in fresh_add_form
+
+
 def test_empty_table_has_grid_empty_state(client, side):
     w.create_table(side, "empty", ["title", "score"], "you")
     response = client.get("/tables/empty")
