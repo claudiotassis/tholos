@@ -46,7 +46,7 @@
       {% if error and error_id == "add" %}<p class="error" role="alert">{{ error }}</p>{% endif %}
     </div>
     <div class="field">
-      <label><input class="checkbox" type="checkbox" name="enabled" value="1" checked> Enabled</label>
+      <label><input class="checkbox" type="checkbox" name="enabled" value="1"{% if values.enabled is not defined or values.enabled %} checked{% endif %}> Enabled</label>
     </div>
   </div>
   <div class="field field-wide">

@@ -569,7 +569,7 @@ async def schedule_add(request: Request) -> Response:
     except ValueError as exc:
         return _schedules_page(
             request, agent, error=str(exc), error_id="add",
-            values={"every": every, "prompt": prompt_text},
+            values={"every": every, "prompt": prompt_text, "enabled": enabled},
         )
     return _schedules_page(request, agent, "Schedule saved.")
 
