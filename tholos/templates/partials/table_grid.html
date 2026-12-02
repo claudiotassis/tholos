@@ -27,8 +27,9 @@
     </thead>
     <tbody>
       {% for row in sheet.rows %}
+      {% set row_number = loop.index %}
       <tr>
-        <td class="rownum num">{{ loop.index }}</td>
+        <td class="rownum num">{{ row_number }}</td>
         {% for column in sheet.columns %}
         <td{% if column in totals %} class="num"{% endif %}>
           <form class="cell-form" hx-put="/tables/{{ sheet.name|urlquote }}/rows/{{ row.id }}"
@@ -37,7 +38,7 @@
             <input type="hidden" name="expected_version" value="{{ row.version }}">
             <input type="hidden" name="column" value="{{ column }}">
             <input class="cell{% if column in totals %} numeric-cell{% endif %}" name="value" value="{{ row.data[column] }}"
-                   aria-label="{{ column }}, row {{ loop.index }}">
+                   aria-label="{{ column }}, row {{ row_number }}">
           </form>
         </td>
         {% endfor %}
@@ -45,7 +46,7 @@
           <form hx-post="/tables/{{ sheet.name|urlquote }}/rows/{{ row.id }}/delete"
                 hx-target="#grid-wrap" hx-confirm="Delete this row?" class="inline-form">
             <input type="hidden" name="csrf_token" value="{{ csrf }}">
-            <button class="btn quiet small danger" type="submit" aria-label="Delete row {{ loop.index }}">
+            <button class="btn quiet small danger" type="submit" aria-label="Delete row {{ row_number }}">
               <svg class="icon" aria-hidden="true"><use href="#i-trash-2"></use></svg>
             </button>
           </form>

@@ -306,6 +306,39 @@ def test_empty_table_has_grid_empty_state(client, side):
     assert "No rows yet. Agents add rows here, or add one yourself." in response.text
 
 
+def test_table_cell_aria_labels_use_row_index(client, side):
+    # Regression for #14: cell aria-labels must use the outer row index, not
+    # the column loop index, so every cell in a row announces the same row.
+    w.create_table(side, "board", ["title", "status"], "you")
+    w.add_rows(
+        side,
+        "board",
+        [
+            {"title": "alpha", "status": "open"},
+            {"title": "beta", "status": "done"},
+        ],
+        "you",
+    )
+    page = TemplateHTML(client.get("/tables/board").text)
+    labels = [
+        attrs.get("aria-label")
+        for tag, attrs in page.elements
+        if tag == "input" and attrs.get("name") == "value"
+    ]
+    assert labels == [
+        "title, row 1",
+        "status, row 1",
+        "title, row 2",
+        "status, row 2",
+    ]
+    delete_labels = [
+        attrs.get("aria-label")
+        for tag, attrs in page.elements
+        if tag == "button" and (attrs.get("aria-label") or "").startswith("Delete row")
+    ]
+    assert delete_labels == ["Delete row 1", "Delete row 2"]
+
+
 def test_activity_shows_the_newest_200_events_first(client, side):
     for i in range(250):
         w.add_event(side, "you", "test", str(i), f"event number {i}")
